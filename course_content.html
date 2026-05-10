@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Content </title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+
+        .top-header {
+            background-color: #ffffff;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .progress-bar-container {
+            background-color: #e9ecef;
+            border-radius: 5px;
+            height: 15px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #007bff;
+            transition: width 0.4s ease;
+            text-align: center;
+            color: white;
+            line-height: 15px;
+            font-size: 10px;
+        }
+
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 55px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #343a40;
+            color: #fff;
+            padding: 20px 0;
+            overflow-y: scroll;
+            flex-shrink: 0;
+        }
+
+        .session-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .session-item a {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #adb5bd;
+            border-bottom: 1px solid #495057;
+            transition: background-color 0.2s;
+        }
+
+        .session-item a:hover {
+            background-color: #495057;
+            color: #fff;
+        }
+
+        .session-item a.active {
+            background-color: #007bff;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .video-player-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background-color: #000;
+        }
+
+        .video-player-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-header">
+        <h3 style="margin: 0 0 5px 0;">Course Progress: <span id="progress-text">0%</span></h3>
+        <div class="progress-bar-container">
+            <div id="course-progress" class="progress-bar"></div>
+        </div>
+    </div>
+    <div class="main-layout">
+        <div class="sidebar">
+            <ul id="session-list" class="session-list">
+            </ul>
+        </div>
+        <div class="main-content">
+            <h2>Watch Course Session</h2>
+            <div class="video-player-container">
+                <iframe id="video-frame" 
+                        src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen>
+                </iframe>
+            </div>
+            <div style="margin-top: 20px;">
+                <h3>Current Session Title: <span id="current-session-title">Introduction</span></h3>
+                <p>Additional content for this session...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sessions = [];
+        for (let i = 1; i <= 50; i++) {
+            sessions.push({
+                id: i,
+                title: `Session Number ${i}`,
+                videoId: `video_id_for_session_${i}` 
+            });
+        }
+        sessions[0].videoId = 'dQw4w9WgXcQ'; 
+        sessions[1].videoId = 'G_sBOOUb8Xo'; 
+        const sidebarList = document.getElementById('session-list');
+        const videoFrame = document.getElementById('video-frame');
+        const progressElement = document.getElementById('course-progress');
+        const progressText = document.getElementById('progress-text');
+        const sessionTitle = document.getElementById('current-session-title');
+        let completedSessions = 0;
+        let currentSessionId = 1;
+        function loadSession(sessionId) {
+            const session = sessions.find(s => s.id === sessionId);
+            if (!session) return;
+            videoFrame.src = `https://www.youtube.com/embed/${session.videoId}?autoplay=1&rel=0`;
+            sessionTitle.textContent = session.title;
+            currentSessionId = sessionId;
+            document.querySelectorAll('.session-item a').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.getElementById(`session-${sessionId}`).classList.add('active');
+            if (sessionId > completedSessions) {
+                completedSessions = sessionId;
+                updateProgressBar();
+            }
+        }
+        function updateProgressBar() {
+            const totalSessions = sessions.length;
+            const progressPercentage = Math.round((completedSessions / totalSessions) * 100);
+            
+            progressElement.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${progressPercentage}%`;
+        }
+        sessions.forEach(session => {
+            const listItem = document.createElement('li');
+            listItem.classList.add('session-item');
+            listItem.innerHTML = `
+                <a href="#" id="session-${session.id}" data-id="${session.id}">
+                    ${session.title}
+                </a>
+            `;
+            listItem.querySelector('a').addEventListener('click', function(e) {
+                e.preventDefault(); 
+                const clickedId = parseInt(this.getAttribute('data-id'));
+                loadSession(clickedId);
+            });
+            sidebarList.appendChild(listItem);
+        });
+        loadSession(currentSessionId); 
+    </script>
+</body>
+</html>
